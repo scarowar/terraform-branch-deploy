@@ -60,3 +60,11 @@ node_modules/
 # Deprecated
 test-repo-setup/
 .actrc
+
+# Local AI & scratch workspaces
+.agents/
+.claude/
+.codex/
+.mcp.json
+.scratch/
+skills-lock.json

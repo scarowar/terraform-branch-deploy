@@ -15,7 +15,6 @@ import os
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
-from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import TYPE_CHECKING, Annotated
 
@@ -28,6 +27,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from . import __version__
 from .config import load_config
 from .executor import _redact_args
 
@@ -168,14 +168,6 @@ NON_PLAN_EXTRA_ARGS_ERROR = (
     "Apply uses the saved plan. Rollback applies the stable branch directly; "
     "Terraform does not provide a deterministic target-only rollback."
 )
-
-
-def _package_version() -> str:
-    """Return the installed package version for command output."""
-    try:
-        return version("tf-branch-deploy")
-    except PackageNotFoundError:
-        return "unknown"
 
 
 def _redact_args_for_display(args: list[str]) -> str:
@@ -650,7 +642,7 @@ def declare_plan_intent(
 
     console.print(
         Panel.fit(
-            f"[bold blue]Terraform Branch Deploy[/bold blue] v{_package_version()}",
+            f"[bold blue]Terraform Branch Deploy[/bold blue] v{__version__}",
             subtitle="Declare Plan Intent",
         )
     )
@@ -722,7 +714,7 @@ def restore_plan(
 
     console.print(
         Panel.fit(
-            f"[bold blue]Terraform Branch Deploy[/bold blue] v{_package_version()}",
+            f"[bold blue]Terraform Branch Deploy[/bold blue] v{__version__}",
             subtitle="Restore Plan",
         )
     )
@@ -891,7 +883,7 @@ def execute(
     """
     console.print(
         Panel.fit(
-            f"[bold blue]Terraform Branch Deploy[/bold blue] v{_package_version()}",
+            f"[bold blue]Terraform Branch Deploy[/bold blue] v{__version__}",
             subtitle="Execute Mode",
         )
     )
