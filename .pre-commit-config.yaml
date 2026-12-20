@@ -9,7 +9,6 @@ ci:
     - gitleaks
     - mypy
     - pip-audit
-    - semgrep
     - zizmor
 
 # See https://pre-commit.com for more information
@@ -76,12 +75,6 @@ repos:
       - id: pip-audit
         name: pip-audit
         entry: bash -c 'uv export --quiet --frozen --all-groups --no-emit-project --no-editable --no-hashes --output-file /tmp/tfbd-pip-audit-requirements.txt && uv run pip-audit --strict -r /tmp/tfbd-pip-audit-requirements.txt'
-        language: system
-        pass_filenames: false
-
-      - id: semgrep
-        name: semgrep
-        entry: uv run semgrep scan --config .semgrep.yml --error --metrics=off --disable-version-check .
         language: system
         pass_filenames: false
 

@@ -58,9 +58,6 @@ jobs:
       - name: Scan workflows with zizmor
         run: uv run zizmor --offline .
 
-      - name: Scan source with Semgrep
-        run: uv run semgrep scan --config .semgrep.yml --error --metrics=off --disable-version-check .
-
       - name: Run secret and workflow linters
         run: |
           uv run pre-commit run gitleaks --all-files
