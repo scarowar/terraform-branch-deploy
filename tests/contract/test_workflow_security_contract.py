@@ -18,7 +18,6 @@ PR_COST_CONTROL_WORKFLOWS = {
     "codeql.yml",
     "dependency-review.yml",
     "security.yml",
-    "sonarqube.yml",
 }
 PR_CONCURRENCY_GROUP = (
     "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
@@ -126,17 +125,16 @@ def test_ci_lint_keeps_fast_quality_gates() -> None:
 def test_low_signal_bot_prs_skip_expensive_duplicate_checks() -> None:
     """Bot-PR skips must never break required status check reporting.
 
-    Non-matrix jobs (sonar, dependency-review, deterministic-security) may
-    skip on bot PRs: a job-level skip still reports a skipped check under the
-    job's exact name, which satisfies the ruleset's required check. The CodeQL
-    job must NOT skip: its required context "Analyze (CodeQL) (python)" comes
-    from matrix expansion, and a job-level skip prevents expansion, so the
-    required context never reports and bot PRs become permanently unmergeable.
+    Non-matrix jobs (dependency-review, deterministic-security) may skip on
+    bot PRs: a job-level skip still reports a skipped check under the job's
+    exact name, which satisfies the ruleset's required check. The CodeQL job
+    must NOT skip: its required context "Analyze (CodeQL) (python)" comes from
+    matrix expansion, and a job-level skip prevents expansion, so the required
+    context never reports and bot PRs become permanently unmergeable.
     """
     codeql = _load_workflow("codeql.yml")
     dependency_review = _load_workflow("dependency-review.yml")
     security = _load_workflow("security.yml")
-    sonarqube = _load_workflow("sonarqube.yml")
 
     assert "if" not in codeql["jobs"]["analyze"]
     assert dependency_review["jobs"]["dependency-review"]["if"] == (
@@ -145,8 +143,6 @@ def test_low_signal_bot_prs_skip_expensive_duplicate_checks() -> None:
     assert (
         "github.actor != 'pre-commit-ci[bot]'" in security["jobs"]["deterministic-security"]["if"]
     )
-    assert "github.actor != 'dependabot[bot]'" in sonarqube["jobs"]["sonar"]["if"]
-    assert "github.actor != 'pre-commit-ci[bot]'" in sonarqube["jobs"]["sonar"]["if"]
 
 
 def test_docs_deploy_runs_only_when_docs_surface_changes() -> None:
@@ -170,7 +166,6 @@ def test_pre_commit_ci_is_configured_for_cloud_hygiene() -> None:
     assert ci_config["autoupdate_commit_msg"] == "chore: update pre-commit hooks"
     assert {
         "pip-audit",
-        "semgrep",
         "zizmor",
         "gitleaks",
         "actionlint",
@@ -202,33 +197,17 @@ def test_security_workflow_runs_zero_finding_gates() -> None:
     assert "uv run bandit -r src" in run_commands
     assert "uv run zizmor --offline ." in run_commands
     assert "--min-severity" not in run_commands
-    assert "uv run semgrep scan --config .semgrep.yml --error" in run_commands
     assert "uv run pre-commit run gitleaks --all-files" in run_commands
     assert "uv run pre-commit run actionlint --all-files" in run_commands
     assert "uv run cyclonedx-py environment .venv" in run_commands
 
 
-def test_sonarqube_workflow_reports_python_coverage() -> None:
-    """SonarQube quality gates need coverage data from the CI scanner."""
-    workflow = yaml.safe_load(
-        (REPO_ROOT / ".github" / "workflows" / "sonarqube.yml").read_text(encoding="utf-8")
-    )
-    properties = (REPO_ROOT / "sonar-project.properties").read_text(encoding="utf-8")
-    steps = workflow["jobs"]["sonar"]["steps"]
-    job_condition = workflow["jobs"]["sonar"]["if"]
-    run_commands = "\n".join(step.get("run", "") for step in steps)
-
-    assert "pull_request" in workflow[True]
-    assert "push" in workflow[True]
-    assert "workflow_dispatch" in workflow[True]
-    assert "pull_request_target" not in workflow[True]
-    assert "github.actor != 'dependabot[bot]'" in job_condition
-    assert "github.actor != 'pre-commit-ci[bot]'" in job_condition
-    assert "github.event.pull_request.head.repo.full_name == github.repository" in job_condition
-    assert "uv sync --frozen --all-groups" in run_commands
-    assert "--cov=src/tf_branch_deploy" in run_commands
-    assert "--cov-report=xml:coverage.xml" in run_commands
-    assert "sonar.python.coverage.reportPaths=coverage.xml" in properties
+def test_automatic_sonar_analysis_has_no_conflicting_ci_scanner() -> None:
+    """SonarCloud Automatic Analysis should not conflict with a CI scanner action."""
+    assert (REPO_ROOT / ".sonarcloud.properties").is_file()
+    assert not (REPO_ROOT / "sonar-project.properties").exists()
+    for path in WORKFLOW_FILES:
+        assert "sonarqube-scan-action" not in path.read_text(encoding="utf-8"), path
 
 
 def test_external_e2e_dispatch_is_maintainer_gated() -> None:

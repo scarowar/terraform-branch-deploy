@@ -11,6 +11,16 @@ updates:
       branch-deploy:
         patterns:
           - "github/branch-deploy"
+      # The three codeql-action components (init/autobuild/analyze) must move
+      # as one: mixed versions fail the analysis job, so fragmented PRs are
+      # unmergeable by construction.
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
+      github-actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "github-actions"
@@ -18,7 +28,7 @@ updates:
       prefix: "chore(deps)"
 
   # Track Python dependencies via uv
-  - package-ecosystem: "pip"
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -27,6 +37,19 @@ updates:
       semver-major-days: 14
       semver-minor-days: 7
       semver-patch-days: 3
+    allow:
+      - dependency-type: "all"
+    groups:
+      python-dev-tools:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      python-runtime:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "python"
