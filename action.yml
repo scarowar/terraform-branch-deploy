@@ -647,7 +647,7 @@ runs:
     # later apply fall back to a superseded plan.
     - name: "[Execute] Save Plan Intent"
       id: save-intent
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: inputs.mode == 'execute' && env.TF_BD_OPERATION == 'plan'
       with:
         name: ${{ steps.declare-intent.outputs.intent_artifact_name }}
@@ -730,7 +730,7 @@ runs:
     # that cannot be persisted must never look successful.
     - name: "[Execute] Save Plan Artifact"
       id: save-plan
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: inputs.mode == 'execute' && env.TF_BD_OPERATION == 'plan' && steps.tf-execute.outputs.plan_params_hash != ''
       with:
         name: tfplan-${{ env.TF_BD_ENVIRONMENT }}-${{ env.TF_BD_SHA }}-${{ steps.declare-intent.outputs.params_hash }}-${{ github.run_id }}-${{ github.run_attempt }}
